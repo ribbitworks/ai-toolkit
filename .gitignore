@@ -1,0 +1,11 @@
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Local secrets
+.env
+.env.*
+
+# Scratch output from agents and tools
+.tmp/

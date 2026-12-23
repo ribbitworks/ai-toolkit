@@ -1,0 +1,9 @@
+{
+  "config": {
+    // Line length is not enforced (markdown-style-guidelines.md).
+    "MD013": false,
+    // Standards carry a frontmatter title and a matching # heading.
+    "MD025": { "front_matter_title": "" }
+  },
+  "ignores": ["**/node_modules/**", ".tmp/**"]
+}
