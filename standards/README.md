@@ -37,7 +37,8 @@ Then follow [Installing in a Project](../agent-rules/README.md#installing-in-a-p
 A project that copied these standards replaces the copies in one pull request:
 
 1. Add the submodule, and follow the installing steps. The template's Shared Rules section replaces any pasted rules in `AGENTS.md`.
-1. Compare each copy with the version here. Keep the project's own additions in `docs/standards/`, or propose them here.
+1. Compare each copy, and any rules pasted into `AGENTS.md` as `origin/main` has them, with the version here, rule by rule. Keep the project's own additions in `docs/standards/`, or propose them here.
+1. List for the owner each rule that would be added, dropped or changed in meaning: what it says now, what it would say, and what an agent would do differently. Ask which current rules to keep, and wait for the answer, in Autonomous mode too. List those in `AGENTS.md`, as [What a Project Adds](#what-a-project-adds) describes.
 1. Move a language folder among the copies, such as `swift/`, to `docs/standards/`. It belongs to the project, and there is no version of it here.
 1. Delete the remaining copies, and update every link and `CLAUDE.md` import that pointed to them.
 
