@@ -4,7 +4,7 @@ category: "Standards"
 audience: "AI Coding Assistant"
 applies_to: ["**/*"]
 dependencies: ["agent-workflow.md", "code-review.md"]
-last_updated: "2026-12-23"
+last_updated: "2027-01-01"
 ---
 
 # Testing
@@ -37,7 +37,7 @@ Rules:
 - **Must** write domain rules, calculations and validation as pure functions, with no I/O, and unit-test every variation there.
 - **Must** keep integration tests to the wiring: each entry point, the queries and storage constraints behind it, and its permission checks for every role, allowed and denied. One test shows that the wiring applies a rule.
 - **Must Not** add an integration test that only re-checks a variation.
-- **Must**, when a change works in an area whose rules are tested only through integration tests, move those rules into pure functions with unit tests. The matching integration tests then go. The pull request lists what now covers each one, and the owner approves the removals by merging it, so do not stop to ask first.
+- **Must**, when a change works in an area whose rules are tested only through integration tests, move those rules into pure functions with unit tests. The matching integration tests then go. The pull request lists what now covers each one, and the owner approves the removals by merging it themselves, so do not stop to ask first.
 
 Example: a password policy's length, characters and ban on reuse are unit-tested as a pure function. The route that sets a password has integration tests for its roles, its audit record, and one refusal.
 
