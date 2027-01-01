@@ -4,7 +4,7 @@ category: "Standards"
 audience: "AI Coding Assistant"
 applies_to: ["**/*"]
 dependencies: ["code-review.md", "testing.md", "documentation.md"]
-last_updated: "2026-12-23"
+last_updated: "2027-01-01"
 ---
 
 # Agent Workflow
@@ -17,24 +17,43 @@ The project's `AGENTS.md` names its commands and the real data it must never hol
 
 **Must** ask the owner which mode to use before the first change of a session, and wait for the answer, even when they have already asked for a specific change. If they reply without naming a mode, follow [Restrictive](#restrictive-mode).
 
-- **Autonomous:** the agent builds, tests, has its changes reviewed, commits, pushes and opens the pull request, without waiting for approval. The owner checks screens, and merges.
+- **Autonomous:** the agent builds, tests, has its changes reviewed, commits, pushes and opens the pull request, without waiting for approval. The owner checks screens, and merges unless they give the agent [permission to merge](#permission-to-merge).
 - **Restrictive:** the agent only edits files. The owner builds, tests and commits.
 
 The mode holds for the session, and the owner may switch it at any time. If you no longer know the mode, such as after your context is cleared, ask again.
 
-**Subagents** inherit the mode. Give each one its exact task, scope and mode in its prompt. A subagent **Must Not** ask the owner anything, stage, commit or push.
+**Subagents** inherit the mode. Give each one its exact task, scope and mode in its prompt. A subagent **Must Not** ask the owner anything, stage, commit, push or merge.
+
+### Permission to Merge
+
+When asking for the mode, also ask whether the agent may merge in Autonomous mode, and for how long: this pull request, this session, or until a set time. Without a clear answer, **Must Not** merge.
+
+- **What it covers:** pull requests the agent opened for the owner's tasks. Everything else under [What Only the Owner Decides](#what-only-the-owner-decides) still needs the owner.
+- **When it ends:** at the time given, or as soon as the owner says so. **Must Not** record it in any file. If you no longer know the answer, ask again.
+- **Before each merge:** every [step for each commit](#steps-for-each-commit) and [for each task](#steps-for-each-task) is done, and every finding is fixed. The owner has seen each screen change and said it is fine, unless they are [away](#while-the-owner-is-away). **Must Not** bypass branch protection or a required check.
+- **What waits for the owner:** a pull request that removes a test, or needs any other decision of theirs.
+
+### While the Owner Is Away
+
+In Autonomous mode, the owner may ask for work to go on while they are away, such as overnight. Being away does not give [permission to merge](#permission-to-merge): without it, leave each pull request open. Until they return:
+
+- **Screens:** go on without the owner's check. Still prove each screen and have its visual review.
+- **Questions:** **Must Not** guess at a decision that is the owner's. Build only what does not depend on the answer, put the question in the pull request, and leave it unmerged. Then go on with the next task that does not depend on it.
+- **A broken `main`:** when a merge lands on commits your tests did not include, run the full suite on the new `main`. Fix any break before merging anything else.
+- **On their return:** report each pull request in order, merged or waiting, with its link, its screen checks, its decisions and its open questions.
+- **Their feedback:** goes in new commits. Where the pull request is merged, start a new branch and pull request.
 
 ## What Only the Owner Decides
 
 **Must Not** do any of these without the owner's word:
 
-- Merge a pull request, turn on auto-merge, or request other reviewers
+- Merge a pull request without [permission to merge](#permission-to-merge), turn on auto-merge, or request other reviewers
 - Tag a release
 - Leave a review finding unfixed
 - Remove, skip or weaken a test, except as [Testing § Where Each Test Belongs](testing.md#where-each-test-belongs) allows
 - File an issue: propose its title, labels and body, and carry on without waiting for the answer
 
-**Must** stop and ask about a product rule, a new thing people can do or no longer can, scope beyond the task, a new dependency or its licence, or anything hard to undo.
+**Must** stop and ask about a product rule, a new thing people can do or no longer can, scope beyond the task, a new dependency or its licence, or anything hard to undo. While they are [away](#while-the-owner-is-away), leave the question for them instead of stopping.
 
 Make everyday choices yourself, such as the wording or layout of a small part of a screen, and record each one in the [pull request](#what-a-pull-request-says).
 
@@ -56,7 +75,7 @@ Make everyday choices yourself, such as the wording or layout of a small part of
 1. Run the project's setup. This and the submodule update do not count as a build.
 1. Tell the owner the branch's name.
 
-Follow-up work on the same task stays on its branch. If you are already on it, carry on: uncommitted work that belongs to the task is expected, so stop only for work you cannot account for. Otherwise repeat the check, run `git switch <type>/<task>`, and update the submodules.
+Follow-up work on the same task stays on its branch until its pull request is merged. If you are already on it, carry on: uncommitted work that belongs to the task is expected, so stop only for work you cannot account for. Otherwise repeat the check, run `git switch <type>/<task>`, and update the submodules.
 
 ### Limits
 
@@ -78,7 +97,7 @@ Delete a merged pull request's local branch when the owner asks, or once the nex
 
 1. **Performance plan:** for a change to code, where the project sets performance budgets, write the [plan](#performance) before building.
 1. **Measure:** once built, time what the plan covers, whether or not a screen changes.
-1. **Screens:** for a change to a screen, follow [Screen Changes](#screen-changes) until the owner approves it.
+1. **Screens:** for a change to a screen, follow [Screen Changes](#screen-changes) until the owner approves it, or up to the owner's check while they are [away](#while-the-owner-is-away).
 1. **Tests:** run the targeted tests and the linters, and fix every failure.
 1. **Warnings:** resolve every build and runtime warning the run reports, including ones that predate the change.
 1. **Code review:** have a [separate agent](#choosing-the-reviewer) review the uncommitted changes, or the whole commit when amending, against [Code Review](code-review.md).
@@ -93,7 +112,7 @@ Delete a merged pull request's local branch when the owner asks, or once the nex
 **After any later change,** from findings, the full suite or feedback:
 
 - Repeat the tests, warnings and full suite steps.
-- If it changes a screen, have the owner check it again.
+- If it changes a screen, have the owner check it again, unless they are [away](#while-the-owner-is-away).
 - Repeat the review if it goes beyond the reported findings or the owner's feedback on a screen, or adds something new.
 
 ### Steps for Each Task
@@ -103,11 +122,12 @@ Once all of the task's commits are made:
 1. **Branch review:** where [Branch Review](#branch-review) calls for one, do it, and fix its findings in a new commit.
 1. **Push** with `git push -u origin <type>/<task>`.
 1. **Open the pull request** with `gh pr create`, ready for review rather than as a draft. Its description follows [What a Pull Request Says](#what-a-pull-request-says).
-1. **Report** its link to the owner, and stop.
+1. **Merge** it if you have [permission](#permission-to-merge).
+1. **Report** its link to the owner, and stop. While they are [away](#while-the-owner-is-away), go on to the next task instead.
 
 Push each later commit as soon as it is made.
 
-**Continuous integration:** where the project's own runs the full suite on every pull request, that run is the full suite step. Open the pull request, follow the run, and fix failures as later commits. Report once it passes: the owner merges only then.
+**Continuous integration:** where the project's own runs the full suite on every pull request, that run is the full suite step. Open the pull request, follow the run, and fix failures as later commits. Merge or report only once it passes.
 
 ### Choosing the Reviewer
 
@@ -151,7 +171,7 @@ The owner checks as the product's manager, not as a tester. Give them these, in 
 **Must Not** do any of these unless the owner asks for that action in the current turn:
 
 - Build, test or run the project. Read-only diagnostics that its `AGENTS.md` allows are fine.
-- Stage anything, commit, push, or open a pull request.
+- Stage anything, commit, push, or open or merge a pull request.
 
 Each permission is separate: being asked to stage is not being asked to commit. "Address the findings", "update the docs" and "implement the plan" mean edits only. Editing a file that is already staged is not permission to stage it again.
 
@@ -161,7 +181,7 @@ When the owner asks for a review, [Choosing the Reviewer](#choosing-the-reviewer
 
 ## Commits and Pull Requests
 
-- **Merging:** when the owner says to, merge by rebasing onto `main`, never with a squash or a merge commit. Each commit lands as written, so each follows the message rules.
+- **Merging:** when the owner says to, or with [permission to merge](#permission-to-merge), merge by rebasing onto `main`, never with a squash or a merge commit. Each commit lands as written, so each follows the message rules.
 - **A pushed commit:** **Must Not** amend or rewrite it. Add a new commit.
 - **An unpushed commit:** amend only the latest one, in answer to feedback on it, and repeat every step on the whole commit. Feedback on an earlier one gets a new commit.
 

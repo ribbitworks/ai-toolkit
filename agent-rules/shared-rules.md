@@ -9,7 +9,7 @@ Read these in full at the start of every session, and again whenever your contex
 1. [Agent Workflow](../standards/agent-workflow.md): working modes, branches, and the steps from a change to its pull request
 1. [Core Principles](../standards/core-principles.md): how code is designed and written
 
-Before the first change of a session, ask the owner which working mode to use, unless you already know it, and wait for the answer. A session that only answers questions needs no mode. A subagent never asks: its prompt gives its mode.
+Before the first change of a session, ask the owner which working mode to use and whether you [may merge](../standards/agent-workflow.md#permission-to-merge), unless you already know, and wait for the answer. A session that only answers questions needs no mode. A subagent never asks: its prompt gives its mode.
 
 ## Read Before Each Step
 
